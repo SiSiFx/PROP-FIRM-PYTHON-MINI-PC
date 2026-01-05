@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  # ---------------------------------------------------------------------------
+  # ACCOUNT A: LONG ONLY (Uses IP #1)
+  # ---------------------------------------------------------------------------
+  mt5_account_a:
+    image: scwine/metatrader5
+    container_name: mt5_account_a
+    environment:
+      - USER_LOGIN=12345678       # REPLACE WITH ACCOUNT A LOGIN
+      - USER_PASSWORD=password_a  # REPLACE WITH ACCOUNT A PASSWORD
+      - USER_SERVER=QTFunded-Server
+      - MQL5_ACCOUNT=your_mql5_login
+      - MQL5_PASSWORD=your_mql5_password
+    volumes:
+      # Mount the strategy file
+      - ./NAS100_SHOT_LONG.mq5:/home/wine/.wine/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/NAS100_SHOT_LONG.mq5
+      # Persistent data
+      - mt5_data_a:/home/wine/.wine/drive_c/Program Files/MetaTrader 5/
+    ports:
+      - "3000:3000" # VNC Port for Account A
+    networks:
+      interface_a:
+        ipv4_address: 172.20.0.2
+    # -------------------------------------------------------------------------
+    # IP BINDING OPTION 1: Bind to specific Host Interface (if you have 2 NICs)
+    # -------------------------------------------------------------------------
+    # ports:
+    #   - "192.168.1.10:3000:3000" # Bind VNC to specific IP
+    # extra_hosts:
+    #   - "host.docker.internal:host-gateway"
+
+  # ---------------------------------------------------------------------------
+  # ACCOUNT B: SHORT ONLY (Uses IP #2)
+  # ---------------------------------------------------------------------------
+  mt5_account_b:
+    image: scwine/metatrader5
+    container_name: mt5_account_b
+    environment:
+      - USER_LOGIN=87654321       # REPLACE WITH ACCOUNT B LOGIN
+      - USER_PASSWORD=password_b  # REPLACE WITH ACCOUNT B PASSWORD
+      - USER_SERVER=QTFunded-Server
+      - MQL5_ACCOUNT=your_mql5_login
+      - MQL5_PASSWORD=your_mql5_password
+    volumes:
+      # Mount the strategy file
+      - ./NAS100_SHOT_SHORT.mq5:/home/wine/.wine/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/NAS100_SHOT_SHORT.mq5
+      # Persistent data
+      - mt5_data_b:/home/wine/.wine/drive_c/Program Files/MetaTrader 5/
+    ports:
+      - "3001:3000" # VNC Port for Account B (Different port!)
+    networks:
+      interface_b:
+        ipv4_address: 172.21.0.2
+
+  # ---------------------------------------------------------------------------
+  # OPTIONAL: SOCKS5 PROXIES (If you don't have 2 physical NICs)
+  # ---------------------------------------------------------------------------
+  # proxy_a:
+  #   image: wernight/dante
+  #   ports:
+  #     - "1080:1080"
+  #   networks:
+  #     - interface_a
+  
+  # proxy_b:
+  #   image: wernight/dante
+  #   ports:
+  #     - "1081:1080"
+  #   networks:
+  #     - interface_b
+
+volumes:
+  mt5_data_a:
+  mt5_data_b:
+
+networks:
+  interface_a:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+  interface_b:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.21.0.0/24

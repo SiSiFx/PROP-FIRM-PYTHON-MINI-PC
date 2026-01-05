@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulation Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #334155;
+        }
+
+        h1,
+        h2 {
+            color: #f8fafc;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: #334155;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .green {
+            color: #4ade80;
+        }
+
+        .red {
+            color: #f87171;
+        }
+
+        canvas {
+            max-height: 400px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🚀 Strategy Simulation Results</h1>
+        <div id="stats" class="stats-grid">
+            <!-- Stats will be injected here -->
+        </div>
+
+        <div class="card">
+            <h2>Cumulative PnL (Profile A + B)</h2>
+            <canvas id="pnlChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // EMBEDDED DATA (Auto-Generated)
+        // This solves the CORS/Browser Block issue
+        const simulationData = {
+            "summary": {
+                "total_pnl": 210.0,
+                "profile_a_pnl": 450.0,
+                "profile_b_pnl": -240.0,
+                "total_trades": 24
+            },
+            "trades_a": [
+                {
+                    "time": "2025-12-10 14:35:00",
+                    "result": -120.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-10 19:35:00",
+                    "result": -120.0,
+                    "type": "long"
+                },
+                {
+                    "time": "2025-12-10 19:55:00",
+                    "result": -120.0,
+                    "type": "long"
+                },
+                {
+                    "time": "2025-12-11 03:10:00",
+                    "result": -120.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-11 09:10:00",
+                    "result": 210.0,
+                    "type": "long"
+                },
+                {
+                    "time": "2025-12-11 14:35:00",
+                    "result": 240.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-11 14:55:00",
+                    "result": -120.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-12 09:10:00",
+                    "result": 240.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-12 14:50:00",
+                    "result": 240.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-12 15:30:00",
+                    "result": 240.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-15 15:30:00",
+                    "result": -120.0,
+                    "type": "short"
+                }
+            ],
+            "trades_b": [
+                {
+                    "time": "2025-12-10 14:35:00",
+                    "result": -120.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-10 19:35:00",
+                    "result": -120.0,
+                    "type": "long"
+                },
+                {
+                    "time": "2025-12-10 19:55:00",
+                    "result": -120.0,
+                    "type": "long"
+                },
+                {
+                    "time": "2025-12-11 03:10:00",
+                    "result": -120.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-11 14:35:00",
+                    "result": 210.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-11 14:55:00",
+                    "result": -120.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-12 09:10:00",
+                    "result": 210.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-12 11:40:00",
+                    "result": -120.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-12 12:55:00",
+                    "result": -120.0,
+                    "type": "long"
+                },
+                {
+                    "time": "2025-12-12 14:50:00",
+                    "result": 210.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-12 16:00:00",
+                    "result": -120.0,
+                    "type": "short"
+                },
+                {
+                    "time": "2025-12-15 14:30:00",
+                    "result": -120.0,
+                    "type": "long"
+                },
+                {
+                    "time": "2025-12-15 14:40:00",
+                    "result": 210.0,
+                    "type": "short"
+                }
+            ]
+        };
+
+        function renderDashboard(data) {
+            // Stats
+            const totalPnl = data.summary.total_pnl;
+            const pnlClass = totalPnl >= 0 ? 'green' : 'red';
+
+            document.getElementById('stats').innerHTML = `
+                <div class="stat-box">
+                    <div>Total PnL</div>
+                    <div class="stat-value ${pnlClass}">$${totalPnl.toFixed(2)}</div>
+                </div>
+                <div class="stat-box">
+                    <div>Profile A (Sniper)</div>
+                    <div class="stat-value ${data.summary.profile_a_pnl >= 0 ? 'green' : 'red'}">$${data.summary.profile_a_pnl.toFixed(2)}</div>
+                </div>
+                 <div class="stat-box">
+                    <div>Profile B (Scalper)</div>
+                    <div class="stat-value ${data.summary.profile_b_pnl >= 0 ? 'green' : 'red'}">$${data.summary.profile_b_pnl.toFixed(2)}</div>
+                </div>
+                <div class="stat-box">
+                    <div>Total Trades</div>
+                    <div class="stat-value">${data.summary.total_trades}</div>
+                </div>
+            `;
+
+            // Prepare Chart Data
+            // Combine trades and sort by time
+            const allTrades = [...data.trades_a, ...data.trades_b].sort((a, b) => new Date(a.time) - new Date(b.time));
+
+            let balance = 0;
+            const labels = [];
+            const dataPoints = [];
+
+            allTrades.forEach(t => {
+                balance += t.result;
+                labels.push(t.time);
+                dataPoints.push(balance);
+            });
+
+            const ctx = document.getElementById('pnlChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Cumulative PnL ($)',
+                        data: dataPoints,
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                        tension: 0.1,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: '#94a3b8' } }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#334155' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { display: false } // Hide X labels if too many
+                        }
+                    }
+                }
+            });
+        }
+
+        // AUTO-LOAD EMBEDDED DATA
+        renderDashboard(simulationData);
+    </script>
+</body>
+
+</html>

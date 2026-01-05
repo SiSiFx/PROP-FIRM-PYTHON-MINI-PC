@@ -1,0 +1,32 @@
+{
+    "last_update": "2025-12-23T19:25:00",
+    "trading_status": "active",
+    "current_state": {
+        "balance": 9933.00,
+        "total_trades": 2,
+        "wins": 0,
+        "losses": 2,
+        "win_rate": 0.0,
+        "profit_factor": 0.0,
+        "max_drawdown": 0.67,
+        "consecutive_losses": 2
+    },
+    "current_parameters": {
+        "donchian": 15,
+        "regime_threshold": 1.1,
+        "impulse_lookback": 10,
+        "impulse_mult": 1.25,
+        "stop_atr": 1.5,
+        "reward_ratio": 3.0,
+        "risk_pct": 0.005,
+        "max_lots": 0.75
+    },
+    "alerts": [],
+    "analyst_verdict": "continue",
+    "monitor_verdict": "active",
+    "last_communication": {
+        "monitor_sent": "2025-12-23T19:20:00",
+        "analyst_received": "2025-12-23T19:25:00",
+        "analyst_responded": "2025-12-23T19:25:00"
+    }
+}

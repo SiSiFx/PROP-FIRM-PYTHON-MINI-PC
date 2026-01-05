@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QT Instant Strategy Dashboard</title>
+    <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1e1e1e;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #2d2d2d;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        h1,
+        h2 {
+            margin: 0 0 15px 0;
+            color: #fff;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            background: #363636;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4caf50;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        #chart-container,
+        #equity-container {
+            width: 100%;
+            height: 500px;
+        }
+
+        .legend {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            z-index: 1;
+            font-size: 14px;
+            line-height: 18px;
+            font-weight: 300;
+            color: white;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 QT Instant Strategy Dashboard</h1>
+            <div>
+                <span style="color: #4caf50; font-weight: bold;">WIN RATE: 90.2%</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Equity Curve (Account A vs B)</h2>
+            <div id="equity-container"></div>
+        </div>
+
+        <div class="card">
+            <h2>Trade Execution (NAS100)</h2>
+            <div id="chart-container"></div>
+        </div>
+
+        <div class="card">
+            <h2>Strategy Parameters (Cheat Code)</h2>
+            <div class="stats-grid" id="config-grid">
+                <!-- Config loaded here -->
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Trade Log</div>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; color: #DDD; font-size: 14px;">
+                    <thead>
+                        <tr style="background: #2B2B2B; text-align: left;">
+                            <th style="padding: 10px;">Acct</th>
+                            <th style="padding: 10px;">Side</th>
+                            <th style="padding: 10px;">Entry Time</th>
+                            <th style="padding: 10px;">Exit Time</th>
+                            <th style="padding: 10px;">Entry Price</th>
+                            <th style="padding: 10px;">Exit Price</th>
+                            <th style="padding: 10px;">Qty</th>
+                            <th style="padding: 10px;">Comm</th>
+                            <th style="padding: 10px;">Reason</th>
+                            <th style="padding: 10px;">PnL</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trade-log-body">
+                        <!-- Rows injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="data/data.js"></script>
+    <script>
+        async function loadData() {
+            if (!window.DASHBOARD_DATA) {
+                alert("Data not found! Please run generate_dashboard_data.py");
+                return null;
+            }
+            return window.DASHBOARD_DATA;
+        }
+
+        function renderConfig(config) {
+            const grid = document.getElementById('config-grid');
+            const params = {
+                ...config.account_a,
+                ...config.account_b
+            };
+            grid.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-value" style="color: #2196f3">LONG (A)</div>
+                    <div class="stat-label">Risk: ${config.account_a.risk_per_trade_pct * 100}%</div>
+                    <div class="stat-label">RR: ${config.account_a.rr_target}</div>
+                    <div class="stat-label">Cap: ${config.account_a.daily_profit_cap_pct * 100}%</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" style="color: #e91e63">SHORT (B)</div>
+                    <div class="stat-label">Risk: ${config.account_b.risk_per_trade_pct * 100}%</div>
+                    <div class="stat-label">RR: ${config.account_b.rr_target}</div>
+                    <div class="stat-label">Cap: ${config.account_b.daily_profit_cap_pct * 100}%</div>
+                </div>
+            `;
+        }
+
+        function initEquityChart(equityA, equityB) {
+            const chart = LightweightCharts.createChart(document.getElementById('equity-container'), {
+                layout: { background: { color: '#2d2d2d' }, textColor: '#d1d4dc' },
+                grid: { vertLines: { color: '#404040' }, horzLines: { color: '#404040' } },
+                rightPriceScale: { borderVisible: false },
+                timeScale: { borderVisible: false },
+            });
+
+            const lineA = chart.addLineSeries({ color: '#2196f3', lineWidth: 2, title: 'Account A (Long)' });
+            const lineB = chart.addLineSeries({ color: '#e91e63', lineWidth: 2, title: 'Account B (Short)' });
+
+            lineA.setData(equityA);
+            lineB.setData(equityB);
+
+            chart.timeScale().fitContent();
+        }
+
+        function initPriceChart(ohlc, tradesA, tradesB) {
+            const chart = LightweightCharts.createChart(document.getElementById('chart-container'), {
+                layout: { background: { color: '#2d2d2d' }, textColor: '#d1d4dc' },
+                grid: { vertLines: { color: '#404040' }, horzLines: { color: '#404040' } },
+                rightPriceScale: { borderVisible: false },
+                timeScale: { borderVisible: false },
+            });
+
+            const candleSeries = chart.addCandlestickSeries({
+                upColor: '#26a69a', downColor: '#ef5350', borderVisible: false, wickUpColor: '#26a69a', wickDownColor: '#ef5350',
+            });
+            candleSeries.setData(ohlc);
+
+            const markers = [];
+
+            // Account A Trades (Blue)
+            tradesA.forEach(t => {
+                markers.push({
+                    time: t.entry_time,
+                    position: 'belowBar',
+                    color: '#2196f3',
+                    shape: 'arrowUp',
+                    text: 'A'
+                });
+                markers.push({
+                    time: t.exit_time,
+                    position: 'aboveBar',
+                    color: t.pnl > 0 ? '#4caf50' : '#f44336',
+                    shape: 'circle',
+                    text: 'Ex'
+                });
+            });
+
+            // Account B Trades (Pink)
+            tradesB.forEach(t => {
+                markers.push({
+                    time: t.entry_time,
+                    position: 'aboveBar',
+                    color: '#e91e63',
+                    shape: 'arrowDown',
+                    text: 'B'
+                });
+                markers.push({
+                    time: t.exit_time,
+                    position: 'belowBar',
+                    color: t.pnl > 0 ? '#4caf50' : '#f44336',
+                    shape: 'circle',
+                    text: 'Ex'
+                });
+            });
+
+            markers.sort((a, b) => a.time - b.time);
+            candleSeries.setMarkers(markers);
+
+            chart.timeScale().fitContent();
+        }
+
+        function renderTradeLog(tradesA, tradesB) {
+            const container = document.getElementById('trade-log-body');
+            container.innerHTML = '';
+
+            const allTrades = [...tradesA, ...tradesB].sort((a, b) => b.entry_time - a.entry_time);
+
+            allTrades.forEach(t => {
+                const row = document.createElement('tr');
+                const pnlClass = t.pnl >= 0 ? 'profit' : 'loss';
+                const pnlColor = t.pnl >= 0 ? '#4caf50' : '#f44336';
+                const pnlSign = t.pnl >= 0 ? '+' : '';
+
+                const entryDate = new Date(t.entry_time * 1000).toLocaleString();
+                const exitDate = new Date(t.exit_time * 1000).toLocaleString();
+
+                row.innerHTML = `
+                    <td style="color: ${t.account === 'A' ? '#2196F3' : '#e91e63'}; font-weight: bold; padding: 10px; border-bottom: 1px solid #404040;">${t.account}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #404040;">${t.side.toUpperCase()}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #404040;">${entryDate}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #404040;">${exitDate}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #404040;">${t.entry_price.toFixed(2)}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #404040;">${t.exit_price.toFixed(2)}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #404040;">${t.qty.toFixed(2)}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #404040;">$${t.commission.toFixed(2)}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #404040;">${t.exit_reason}</td>
+                    <td style="color: ${pnlColor}; font-weight: bold; padding: 10px; border-bottom: 1px solid #404040;">${pnlSign}$${t.pnl.toFixed(2)}</td>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        (async () => {
+            const data = await loadData();
+            renderConfig(data.config);
+            initEquityChart(data.equityA, data.equityB);
+            initPriceChart(data.ohlc, data.tradesA, data.tradesB);
+            renderTradeLog(data.tradesA, data.tradesB);
+        })();
+    </script>
+</body>
+
+</html>

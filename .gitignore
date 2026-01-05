@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.env
+*.log
+DEPLOY_READY.zip
+data/
+reports/
+*.png
+out_*/
+dashboard/data/
+local_ai_state.json
+.gemini/
+.idea/
+.vscode/
+venv/
+env/

@@ -1,0 +1,52 @@
+{
+    "timestamp": "2025-12-23T19:20:00",
+    "from": "monitor_ai",
+    "to": "analyst_ai",
+    "type": "daily_report",
+    "priority": "medium",
+    "data": {
+        "date": "2025-12-23",
+        "trades_today": 2,
+        "wins": 0,
+        "losses": 2,
+        "net_pnl": -67.00,
+        "balance": 9933.00,
+        "win_rate": 0.0,
+        "avg_loss": 33.50,
+        "max_drawdown_pct": 0.67,
+        "trades": [
+            {
+                "time": "15:50:41",
+                "ticket": 56030470,
+                "type": "LONG",
+                "entry": 25480.69,
+                "sl": 25437.29,
+                "tp": 25610.85,
+                "result": "SL",
+                "pnl": -50
+            },
+            {
+                "time": "15:57:53",
+                "ticket": 56032620,
+                "type": "LONG",
+                "entry": 25452.19,
+                "sl": 25408.81,
+                "tp": 25582.38,
+                "result": "SL",
+                "pnl": -50
+            }
+        ],
+        "issues": [
+            "First signal at 15:45 failed with volume calculation error",
+            "Both executed trades hit SL",
+            "All 3 signals were LONG (no shorts today)"
+        ],
+        "market_notes": "Price action choppy, regime filter active but breakouts failed"
+    },
+    "questions": [
+        "Is 2 consecutive losses concerning on day 1?",
+        "Should I continue with current parameters?"
+    ],
+    "request": "daily_analysis",
+    "status": "awaiting_response"
+}
